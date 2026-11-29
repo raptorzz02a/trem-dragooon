@@ -27,6 +27,7 @@ Si la page affiche une erreur de certificat sur un iPad 2 (iOS 9 ne connaît pas
   - **Killer** : le numéro du joueur, puis une carte par joueur avec son numéro, ses vies et son statut (killer, éliminé).
   - **Entraînement** : comme le X01, mais la dernière volée du joueur (et son total) remplace l’out proposé.
   - Les autres jeux : nom, volée, score en grand et autres joueurs.
+- Après la 3e fléchette, la volée reste affichée 3 s (avec le score à jour) avant de passer au joueur suivant, dans tous les jeux, comme sur la borne. Si le joueur suivant lance avant, la tablette bascule tout de suite.
 - Revanche ou nouvelle partie : la tablette bascule seule. Sans partie : écran d'attente, assombri si l'option est active.
 
 ## Réglages depuis la borne (menu › Tableau iPad)
