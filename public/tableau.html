@@ -232,6 +232,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
   var lastGame = null;
   var fxTimer = null;
   var finishedAt = 0;
+  var VOLLEY_HOLD_MS = 3000;       // après la 3e fléchette, la volée reste affichée avant de passer au joueur suivant (comme sur la borne)
+  var hold = null;                 // { side, darts, until } : volée terminée encore à l'écran
+  var holdTimer = null;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -432,6 +435,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
     board = next;
     if (next.status === 'finished' && !finishedAt) finishedAt = Date.now();
     if (next.status !== 'finished') finishedAt = 0;
+    // Le joueur suivant a déjà lancé, ou la partie a changé : fin de la pause.
+    if (hold && (fresh || next.status !== 'playing' || next.darts.length > 0)) hold = null;
     if (fresh) {
       // Nouvelle partie (ou première réception) : pas d'animation pour ce qui s'est passé avant.
       lastGame = next.game;
@@ -440,6 +445,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
       if (next.status === 'finished' && next.winner) showWin(next);
     } else if (next.last && next.last.seq !== lastSeq) {
       lastSeq = next.last.seq;
+      // Volée terminée (tous les jeux) : on la laisse à l'écran quelques secondes, avec le score à jour.
+      if (next.status === 'playing' && next.last.outcome !== 'win') {
+        hold = { side: next.last.side, darts: next.last.darts.slice(), until: Date.now() + VOLLEY_HOLD_MS };
+        if (holdTimer) clearTimeout(holdTimer);
+        holdTimer = setTimeout(function () { holdTimer = null; hold = null; render(); }, VOLLEY_HOLD_MS);
+      }
       animate(next);
     } else if (!next.last) {
       lastSeq = null;
@@ -455,7 +466,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
     }
     showScreen('main');
     var sides = board.sides;
-    var cur = board.current !== null ? board.current : (board.last ? board.last.side : 0);
+    var held = hold && Date.now() < hold.until;
+    var cur = held ? hold.side : board.current !== null ? board.current : (board.last ? board.last.side : 0);
+    var shownDarts = held ? hold.darts : board.darts;
     var side = sides[cur] || { name: '', value: 0, avg: null };
     var view = board.view || null;
     var kind = view ? view.kind : (side.avg !== null && side.avg !== undefined ? 'x01' : 'plain');
@@ -484,7 +497,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
     slots.innerHTML = '';
     for (var i = 0; i < 3; i++) {
       var sl = document.createElement('span');
-      var d = board.darts[i];
+      var d = shownDarts[i];
       sl.className = 'slot' + (d ? ' on' : '');
       sl.textContent = d || '—';
       slots.appendChild(sl);
@@ -530,7 +543,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
     if (kind === 'targets') targets(vz, view);
     if (kind === 'killer') killer(vz, view, cur);
     // Out proposé (X01) ou dernière volée du joueur (Entraînement)
-    var list = kind === 'training' ? view.darts : board.checkout;
+    var list = kind === 'training' ? view.darts : held ? [] : board.checkout;
     $('outlab').textContent = kind === 'training' ? 'Dernière volée' + (view.total !== null ? ' · ' + view.total : '') : 'Out proposé';
     var outs = $('outs');
     outs.innerHTML = '';

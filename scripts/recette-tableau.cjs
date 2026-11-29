@@ -130,6 +130,11 @@ const check = (id, ok, detail = '') => { if (!ok) failed++; console.log(ok ? 'OK
   await tap(3, 20);
   await tap(3, 20);
   await fx('animation 180', 'one hundred and eighty', '05-anim-180.png');
+  t = await tablet();
+  check('pause après la 3e fléchette : la volée reste affichée', t.name === JU && t.slots === 'T20 T20 T20' && t.score === 'Reste 321', JSON.stringify(t));
+  await ipad.waitForTimeout(2500);
+  t = await tablet();
+  check('puis passage au joueur suivant', t.name === PIERRE, JSON.stringify(t));
   await tap(3, 20); await tap(1, 20); await tap(1, 20);
   await fx('animation 100', 'one hundred', '06-anim-100.png');
   // Ju : 321 → T20 T20 T20 = 141
@@ -145,7 +150,7 @@ const check = (id, ok, detail = '') => { if (!ok) failed++; console.log(ok ? 'OK
   t = await tablet();
   check('après le bust : Pierre lance, Ju reste à 141', t.name === PIERRE && t.others.indexOf('Reste 141') >= 0, JSON.stringify(t));
   for (let i = 0; i < 3; i++) await miss();
-  await ipad.waitForTimeout(800);
+  await ipad.waitForTimeout(3600);
   t = await tablet();
   // Finition du moteur de l'appli (la même que sur la borne).
   check('out proposé pour 141', t.outs === 'T20 T15 D18', t.outs);
