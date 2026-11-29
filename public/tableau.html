@@ -77,14 +77,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
 .k-targets #viewz{display:block;top:392px;height:110px;padding:14px 24px}
 .k-targets #othz{top:518px;height:226px}
 /* Cricket : marques comme sur la borne (trait, croix, croix entourée) */
-.gr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:52px}
+.gr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:44px}
 .gn{width:110px;font-size:30px;font-weight:700;color:#e8ece8;text-align:center}
 .gn.closed{color:#3a3f3a;text-decoration:line-through}
-.gc{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-align-items:center;align-items:center;height:48px}
+.gc{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-align-items:center;align-items:center;height:40px}
 .gc.me{background:rgba(61,255,110,.07);border-radius:8px}
 .gh{-webkit-flex:1;flex:1;text-align:center;font-size:24px;font-weight:700;color:#c9cec9;letter-spacing:.1em;line-height:1.1}
 .gh.me{color:#3dff6e;text-shadow:0 0 14px rgba(61,255,110,.5)}
-.gh b{display:block;font-size:20px;color:#ffb020}
+.gh .digits{-webkit-justify-content:center;justify-content:center;margin-top:8px}
 .mk{position:relative;width:38px;height:38px}
 .mk i{position:absolute;left:-1px;top:16px;width:40px;height:6px;border-radius:3px;background:#ffb020;box-shadow:0 0 10px rgba(255,176,32,.8)}
 .mk .b1{-webkit-transform:rotate(-55deg);transform:rotate(-55deg)}
@@ -658,12 +658,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
     var n = view.marks.length;
     var head = document.createElement('div');
     head.className = 'gr';
-    head.style.height = '58px';
+    head.style.height = '108px';
     head.appendChild(cell('span', 'gn', ''));
     for (var i = 0; i < n; i++) {
       var h = cell('span', 'gh' + (i === cur ? ' me' : ''), short(board.sides[i] ? board.sides[i].name : ''));
-      var pts = document.createElement('b');
-      pts.textContent = view.points[i];
+      // Points en afficheurs, lisibles de loin (tablette au-dessus de la cible)
+      var pts = cell('div', 'digits amb', '');
+      pts.setAttribute('role', 'img');
+      pts.setAttribute('aria-label', short(board.sides[i] ? board.sides[i].name : '') + ' ' + view.points[i] + ' points');
+      if (n > 6) digits(pts, String(view.points[i]), 20, 36, 5, 5);
+      else digits(pts, String(view.points[i]), 34, 58, 7, 8);
       h.appendChild(pts);
       head.appendChild(h);
     }

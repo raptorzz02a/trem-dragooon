@@ -11,13 +11,13 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'tableau.html'
 let failed = 0;
 const check = (id, ok, detail = '') => { if (!ok) failed++; console.log(ok ? 'OK ' : 'KO ', id, detail); };
 const expectations = {
-  cricket: (d) => ['Cricket : trait, croix et rond', d.marks === '1:5 2:4 3:9', d.marks],
+  cricket: (d) => ['Cricket : trait, croix, rond et points en afficheurs', d.marks === '1:5 2:4 3:9' && d.cricketPts === 'JU 86 points|PIER 40 points|JACQ 57 points|MANO 15 points', d.marks + ' ' + d.cricketPts],
   clock: (d) => ['Horloge : cible 14, cadran et autres joueurs', d.target === 'À viser 14' && d.ringCur === '14' && d.ringDone === 13 && d.others === 4, JSON.stringify(d)],
   targets: (d) => ['Cible du tour : cible 17 en cours, manche 5/10', d.target === 'Cible 17' && d.tgCur === '17' && d.round === 'Manche 5 / 10', JSON.stringify(d)],
   halveit: (d) => ['Halve-it : double 7', d.target === 'Cible D7' && d.tgCur === 'D7', JSON.stringify(d)],
   killer: (d) => ['Killer : 6 cartes, 1 éliminé', d.cards === 6 && d.gone === 1 && d.score === 'Numéro 16', JSON.stringify(d)],
   plain: (d) => ['jeu sans vue dédiée : score et autres joueurs, sans out', d.score === 'Score 312' && d.others === 2 && !d.outsVisible, JSON.stringify(d)],
-  training: (d) => ['Entraînement : dernière volée à la place de l’out', d.outlab === 'Dernière volée · 66' && d.outs === 'T20 S5 S1' && d.score === 'Score 412', JSON.stringify(d)],
+  training: (d) => ['Entraînement : dernière volée à la place de l’out', d.outlab === 'Dernière volée · 66' && d.outs === 'T20 S5 S1 66' && d.score === 'Score 412', JSON.stringify(d)],
   x01: (d) => ['X01 inchangé : reste et out proposé', d.score === 'Reste 137' && d.outsVisible && d.outlab === 'Out proposé' && d.outs === 'T20 T19 D10', JSON.stringify(d)],
 };
 const S = (name, value, avg = null) => ({ name, color: '#f00', value, avg });
@@ -76,6 +76,7 @@ const boards = {
         others: q('#others .oth').length,
         outsVisible: document.getElementById('outz').offsetWidth > 0,
         outlab: document.getElementById('outlab').textContent,
+        cricketPts: [].map.call(q('.gh .digits'), (e) => e.getAttribute('aria-label')).join('|'),
         outs: [].map.call(q('#outs .out'), (o) => o.textContent).join(' '),
       };
     });
